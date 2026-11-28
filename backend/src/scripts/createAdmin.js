@@ -1,0 +1,11 @@
+import dotenv from 'dotenv'; dotenv.config();
+import mongoose from 'mongoose';
+import bcrypt from 'bcryptjs';
+import Admin from '../models/Admin.js';
+if (!process.env.ADMIN_EMAIL || !process.env.ADMIN_PASSWORD) throw new Error('Set ADMIN_EMAIL and ADMIN_PASSWORD in .env');
+await mongoose.connect(process.env.MONGO_URI);
+const email = process.env.ADMIN_EMAIL.toLowerCase();
+const passwordHash = await bcrypt.hash(process.env.ADMIN_PASSWORD, 12);
+await Admin.findOneAndUpdate({ email }, { email, passwordHash }, { upsert: true, new: true });
+console.log(`Admin ready: ${email}`);
+await mongoose.disconnect();
